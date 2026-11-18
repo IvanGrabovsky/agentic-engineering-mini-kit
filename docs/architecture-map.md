@@ -55,10 +55,10 @@ C4Container
 | HTML-шар | `views/layout.js` | ports/UI | `server.js:6` | `layout()`, `esc()`, `empty()`, `icon()` — весь HTML |
 | Статика | `public/` | infra | `server.js:11` | `style.css`, `theme.js`; роздає `express.static` |
 | Фікстури | `fixtures/claude-home/` | test | `test/helpers.js:9` | 3 проєкти, 6 сесій (synthetic); `CLAUDE_HOME` у тестах і `demo` |
-| Тести | `test/*.test.js` | test | `npm run verify` | ворота CI: health, HTML-оболонка, тема |
+| Тести | `test/skeleton.test.js` | test | `npm run verify` | ворота CI: health, HTML-оболонка, тема (єдиний `*.test.js` у репо) |
 | Test helpers | `test/helpers.js` | test | кожен тест | `startServer()` на вільному порту; `CLAUDE_HOME=fixtures` |
 | Oracle | `test/oracle.js` | test | окремі тести | підрахунки з диска чистим Node (без shell) |
-| Scripts | `scripts/*.mjs` | infra | npm scripts | `pin-fixture-mtimes.mjs` (preverify/predemo), `demo.mjs` |
+| Scripts | `scripts/*.mjs` | infra | npm scripts | `pin-fixture-mtimes.mjs` (preverify/predemo); `demo.mjs` — ESM-модуль з named exports `startDemo()`, `demoEnvironment()`, `repoRoot`, `fixtureHome`; може бути заімпортований |
 
 ## Conventions (cited — the rules a new feature must match)
 
@@ -101,8 +101,8 @@ C4Container
 - Дашборд лише читає `CLAUDE_HOME`; заборонено писати або змінювати файли сесій — `AGENTS.md:37`
 - Вміст JSONL не читається без явної вимоги в специфікації фічі — `AGENTS.md:38`
 - Текст розмов не потрапляє в репозиторій, фікстури та логи — `AGENTS.md:39`
-- `lib/sources.js` коментує, що адаптер не потребує змін у `server.js` або views, але насправді рядок імпорту адаптера в `server.js` є обов'язковим — `lib/sources.js:3-5`, `AGENTS.md:48`
-- `claudeHome()` у `server.js:21` виводить шлях через `esc()`, але функція `layout()` в тому самому виклику має параметр `home` (незадіяний) — `server.js:21`, `views/layout.js:60`; незначний дрейф, не блокер
+- Коментар у `lib/sources.js:3-5` стосується відсутності змін у маршрутах і views при додаванні нового адаптера; рядок `import` самого адаптера в `server.js` залишається обов'язковим — `AGENTS.md:48`
+- `claudeHome()` у `server.js:21` виводиться через `esc()` у рядку `body`, а не через параметр `home` функції `layout()`. Параметри `home` і `source` у поточному `GET /` не передаються (`server.js:17-24`), тому відповідні секції футера порожні. Це реальна розбіжність між API layout і його використанням — `views/layout.js:58-60`
 
 ## Reconciliation with the authored architecture doc
 
