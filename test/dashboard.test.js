@@ -1,6 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { startServer } from './helpers.js';
@@ -135,7 +135,22 @@ test('partial data reports skipped sessions without exposing their source error'
 
 test('empty states distinguish data outside the period from no readable sessions', async () => {
   const oldDate = new Date(2020, 0, 1);
-  for (const file of sessionFiles) utimesSync(file, oldDate, oldDate);
+  const originalContents = new Map();
+  for (const file of sessionFiles) {
+    const original = readFileSync(file, 'utf8');
+    originalContents.set(file, original);
+    const lines = original.split(/\r?\n/).map((line) => {
+      if (!line.trim()) return line;
+      try {
+        const record = JSON.parse(line);
+        if (record.type === 'assistant') record.timestamp = oldDate.toISOString();
+        return JSON.stringify(record);
+      } catch {
+        return line;
+      }
+    });
+    writeFileSync(file, lines.join('\n'));
+  }
 
   try {
     const outsidePeriod = await server.text('/');
@@ -144,7 +159,10 @@ test('empty states distinguish data outside the period from no readable sessions
     assert.doesNotMatch(outsidePeriod, /No readable sessions with required metadata/);
     assert.doesNotMatch(outsidePeriod, /data-panel="charts"|class="spark"/);
   } finally {
-    for (const file of sessionFiles) utimesSync(file, now, now);
+    for (const file of sessionFiles) {
+      writeFileSync(file, originalContents.get(file));
+      utimesSync(file, now, now);
+    }
   }
 
   const emptyHome = mkdtempSync(join(tmpdir(), 'agent-ops-empty-home-'));

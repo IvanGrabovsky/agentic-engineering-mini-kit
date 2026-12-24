@@ -66,6 +66,36 @@ function sessionForModel(id, projectId, model, tokens, modifiedAt = Date.UTC(202
   };
 }
 
+test('includes a session by answer timestamps even when file mtime differs', () => {
+  const session = sessionForModel(
+    'session-answer-in-period',
+    'project-a',
+    'model-a',
+    100,
+    Date.UTC(2026, 0, 1, 12),
+  );
+  session.answers = [{
+    timestamp: Date.UTC(2026, 7, 23, 12),
+    model: 'model-a',
+    inputTokens: 100,
+    outputTokens: 0,
+    cacheReadTokens: 0,
+    cacheCreationTokens: 0,
+  }];
+
+  const dashboard = buildDashboard({
+    sessions: [session],
+    skippedSessions: 0,
+    skippedProjects: 0,
+  }, {
+    now: new Date(2026, 7, 23, 12),
+    period: 30,
+  });
+
+  assert.equal(dashboard.sessions.length, 1);
+  assert.equal(dashboard.summary.sessionCount, 1);
+});
+
 test('excludes answers outside the selected period', () => {
   const session = sessionForModel(
     'session-outside-period',
@@ -96,6 +126,9 @@ test('excludes answers outside the selected period', () => {
   assert.equal(dashboard.summary.turns, 0);
   assert.equal(dashboard.summary.tokens, 0);
   assert.equal(dashboard.summary.activeDays, 0);
+  assert.equal(dashboard.summary.sessionCount, 0);
+  assert.equal(dashboard.sessions.length, 0);
+  assert.deepEqual(dashboard.projects, []);
   assert.deepEqual(dashboard.models, []);
   assert.equal(dashboard.daily.tokensByType.length, 0);
 });
