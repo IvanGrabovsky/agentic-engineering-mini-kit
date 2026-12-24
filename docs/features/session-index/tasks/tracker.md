@@ -9,7 +9,7 @@
 | T3 | Build summary metrics | app | Maintainer | S | T2 | done | COMMIT |
 | T4 | Build project aggregation | domain | Maintainer | M | T2 | done | COMMIT |
 | T5 | Build model aggregation | domain | Maintainer | S | T2 | done | COMMIT |
-| T6 | Build recent-session and search slices | app | Maintainer | M | T2 | todo | — |
+| T6 | Build recent-session and search slices | app | Maintainer | M | T2 | done | COMMIT |
 | T7 | Wire dashboard route | ports | Maintainer | S | T3, T4, T5, T6 | todo | — |
 | T8 | Render dashboard controls and states | ui | Maintainer | M | T7 | todo | — |
 | T9 | Render dashboard data panels | ui | Maintainer | M | T7 | todo | — |

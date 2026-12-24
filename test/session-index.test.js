@@ -1,6 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fixtureHome } from './helpers.js';
@@ -51,6 +51,7 @@ function sessionForModel(id, projectId, model, tokens, modifiedAt = Date.UTC(202
     id,
     projectId,
     projectPath: `/demo/${projectId}`,
+    title: id,
     modifiedAt,
     answers: [{
       timestamp: modifiedAt,
@@ -258,4 +259,61 @@ test('returns no model rows when the filtered token total is zero', () => {
 
   assert.ok(Array.isArray(dashboard.models), 'dashboard must contain model rows');
   assert.deepEqual(dashboard.models, []);
+});
+
+test('sorts recent sessions newest-first, breaks ties by ID, and caps the list at 20', () => {
+  assert.equal(typeof buildDashboard, 'function', 'session index must export buildDashboard');
+  const sessions = Array.from({ length: 25 }, (_, index) => (
+    sessionForModel(`session-${String(24 - index).padStart(2, '0')}`, 'project-a', 'model-a', 1)
+  ));
+  const dashboard = buildDashboard({
+    sessions,
+    skippedSessions: 0,
+    skippedProjects: 0,
+  }, { now: new Date(2026, 7, 23, 12) });
+
+  assert.ok(Array.isArray(dashboard.recentSessions), 'dashboard must contain recent session rows');
+  assert.equal(dashboard.recentSessions.length, 20);
+  assert.deepEqual(dashboard.recentSessions.slice(0, 3).map((session) => session.id), [
+    'session-00',
+    'session-01',
+    'session-02',
+  ]);
+});
+
+test('searches literal case-insensitive titles and project paths without changing source files', () => {
+  assert.equal(typeof buildDashboard, 'function', 'session index must export buildDashboard');
+  const file = join(
+    fixtureHome,
+    'projects',
+    '-Users-demo-sources-checkout-api',
+    'aaaaaaaa-1111-4111-8111-111111111111.jsonl',
+  );
+  const before = readFileSync(file, 'utf8');
+  const index = indexSessions({ projectsDirectory: join(fixtureHome, 'projects') });
+
+  const titleMatch = buildDashboard(index, {
+    now: new Date(2026, 7, 23, 12),
+    q: 'IDEMPOTENCY',
+  });
+  assert.ok(Array.isArray(titleMatch.recentSessions), 'dashboard must contain recent session rows');
+  assert.equal(titleMatch.recentSessions.length, 1);
+  assert.equal(titleMatch.recentSessions[0].title, 'Idempotency key test fix');
+
+  const pathMatch = buildDashboard(index, {
+    now: new Date(2026, 7, 23, 12),
+    q: 'WEB-SHOP',
+  });
+  assert.ok(Array.isArray(pathMatch.recentSessions), 'dashboard must contain recent session rows');
+  assert.equal(pathMatch.recentSessions.length, 1);
+  assert.equal(pathMatch.recentSessions[0].projectPath, '/Users/demo/sources/web-shop');
+
+  const noMatch = buildDashboard(index, {
+    now: new Date(2026, 7, 23, 12),
+    q: '[a-z]',
+  });
+  assert.ok(Array.isArray(noMatch.recentSessions), 'dashboard must contain recent session rows');
+  assert.deepEqual(noMatch.recentSessions, []);
+  assert.equal(noMatch.searchEmpty, true);
+  assert.equal(readFileSync(file, 'utf8'), before);
 });

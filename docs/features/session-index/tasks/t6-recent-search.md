@@ -9,8 +9,8 @@ files_hint: ["lib/sessions/", "test/session-index.test.js"]
 owner: "Maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T6 — Build recent-session and search slices
@@ -78,10 +78,10 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Sort eligible sessions by modification time descending and UUID ascending on ties.
-- [ ] Cap display rows at 20.
-- [ ] Add generated-title/UUID fallback and project-path search.
-- [ ] Match literal case-insensitive substrings only.
+- [x] Sort eligible sessions by modification time descending and UUID ascending on ties.
+- [x] Cap display rows at 20.
+- [x] Add generated-title/UUID fallback and project-path search.
+- [x] Match literal case-insensitive substrings only.
 
 ## Edge cases
 
@@ -93,5 +93,5 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] Unit tests verify tie sorting, 20-row cap, title fallback, and case-insensitive literal search.
-- [ ] Search code never imports or reads conversation fields.
+- [x] Unit tests verify tie sorting, 20-row cap, title fallback, and case-insensitive literal search.
+- [x] Search code never imports or reads conversation fields.

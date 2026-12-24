@@ -65,7 +65,7 @@
       "dod": "Recent rows are capped/sorted and search is literal case-insensitive",
       "files_hint": ["lib/sessions/", "test/session-index.test.js"],
       "file": "docs/features/session-index/tasks/t6-recent-search.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",
