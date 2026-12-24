@@ -199,3 +199,56 @@ Decision override: у цьому кроці показуються лише зг
 
 - [ ] Чи достатньо закритого набору полів журналу з ADR-0001 для назв, дат, токенів, відповідей агента й графіків, і які поля обов'язкові для сесії? Default now: читати лише поля з ADR-0001; відсутня назва дає fallback на ID, а сесія без іншого поля, потрібного для визначення періоду чи підрахунків, пропускається за AC-14. — owner: maintainer, due: before sdd:design
 - [ ] Чи потрібні періоди понад 7, 30 і 90 днів? Default now: доступні лише ці три пресети, довільний діапазон дат не підтримується. — owner: maintainer, due: before sdd:design
+
+## Test plan
+
+## AC coverage
+
+| AC (spec.md §5) | Test name (intent-based) | Level | Expected outcome |
+|---|---|---|---|
+| AC-01 — happy path | Dashboard summary counts agent activity and tokens | unit + e2e-through-UI | The dashboard shows session count, active local calendar days, agent response count and token totals for the selected period |
+| AC-02 — happy path | Default period covers the last 30 local calendar days | unit + e2e-through-UI | The dashboard defaults to 30 local calendar days including today |
+| AC-03 — error | Invalid period is rejected without changing the active period | unit + e2e-through-UI | The previous period remains active and the UI explains the allowed period choices |
+| AC-04 — authorization | Unreadable project is hidden and counted as skipped | integration + e2e-through-UI | The inaccessible project is absent and the dashboard states how many projects were skipped |
+| AC-05 — domain invariant | Empty period renders no invented chart series | integration + component + e2e-through-UI | The dashboard shows an empty state and renders no graph series with false data |
+| AC-06 — cross-context | Project filter constrains every dashboard panel | integration + e2e-through-UI | Counts, charts, models and recent sessions contain only the selected project |
+| AC-07 — happy path | Recent sessions are ordered and limited with journal-title or ID fallback | unit + integration + e2e-through-UI | At most 20 sessions appear newest-first, then by ID ascending, with generated title or session ID, local date and session link |
+| AC-08 — error | Literal case-insensitive search finds title or project path only | unit + integration + e2e-through-UI | Matching sessions are found from journal titles and project paths; no conversation text is read and no-match returns a clear empty result |
+| AC-09 — happy path | Theme choice applies immediately and persists | component + e2e-through-UI + visual-regression | The selected theme is applied at once, remembered and applied before first paint on the next load |
+| AC-10 — domain invariant | Unreadable project name or path remains unnamed without invented identity | integration + component + e2e-through-UI | The project row has no invented name and session count is kept separate |
+| AC-11 — happy path | Model share displays token proportion within the active filter | unit + integration + e2e-through-UI | Each model shows its share of total tokens and can be compared within the selected period and project |
+| AC-12 — cross-context | Journal-generated title is shown and source journal stays unchanged | unit + integration + e2e-through-UI | The generated journal title is displayed in list and search while the session source file is not modified |
+| AC-13 — domain invariant | Empty-state explanation distinguishes period with no sessions from no readable sessions | unit + integration + component + e2e-through-UI | The UI explains that sessions exist outside the period when that is true, otherwise that no readable sessions with required metadata exist |
+| AC-14 — domain invariant | Sessions missing required metadata are skipped and counted | integration + unit + e2e-through-UI | Missing required metadata excludes the session from the list and aggregates and increments the skipped-session count; missing title alone does not skip it |
+
+## Edge cases / error paths
+
+- AC-03 — invalid period value → expected: the previous period remains active and allowed 7-, 30- and 90-day choices are explained.
+- AC-04 — unreadable project directory → expected: the project is hidden and the skipped-project count is visible.
+- AC-08 — malformed or absent search text → expected: the dashboard provides a clear search result or empty state without data errors.
+- AC-08 — no search match → expected: a clear empty result is shown and no conversation text is inspected.
+- AC-10 — unreadable project name or path → expected: no name is invented and the session count stays separate from all named projects.
+- AC-13 — no sessions in period but sessions outside it exist → expected: the empty state says there are no sessions in the selected period.
+- AC-13 — no readable sessions with required metadata exist → expected: the empty state says no readable sessions with required metadata are available.
+- AC-14 — session lacks metadata needed for period or aggregation → expected: the session is skipped and counted once.
+- AC-14 — session lacks only its journal title → expected: the session remains eligible and uses its session ID as the fallback label.
+- Dependency unavailable or session source cannot be read → expected: the dashboard keeps a partial or empty state and reports the skipped unreadable count.
+
+## Test data
+
+- Seed strategy: factories or fixture data matching the session metadata shapes used by the dashboard.
+- Integration dependency: an ephemeral real dependency or throwaway filesystem fixture, not a mocked store.
+- Cleanup boundary: per-test reset and per-suite fixture teardown for independent runs.
+
+## NFR validation (load)
+
+- Initial dashboard render p95 ≤ 250 ms on 100 sessions → scenario: run the 100-session synthetic fixture, assert p95 initial render ≤ 250 ms.
+- Dashboard refresh after filter change p95 ≤ 150 ms → scenario: run browser timing against the local demo, assert p95 refresh ≤ 150 ms.
+- Session index completeness ≥ 95% → scenario: compare indexed eligible fixture sessions against all eligible fixture files, assert completeness ≥ 95%.
+- Persisted cache writes: 0 cache files and 0 writes to agent home → scenario: inspect source and store during a full render and filter refresh, assert no persisted cache writes.
+- Theme without flicker: 100% of loads apply saved/system theme before first painted frame → scenario: load the local demo repeatedly, assert the saved or system theme is applied before first paint.
+
+## CI placement
+
+- On every PR: fast unit, integration, contract, and component suites.
+- On schedule / pre-release: e2e, e2e-through-UI, visual-regression, and load suites.
