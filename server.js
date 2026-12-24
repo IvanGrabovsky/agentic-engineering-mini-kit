@@ -9,6 +9,34 @@ import { renderSessionIndex } from './views/session-index.js';
 const here = dirname(fileURLToPath(import.meta.url));
 export const app = express();
 
+function isLocalHost(host) {
+  if (typeof host !== 'string') return false;
+
+  let hostname = host;
+  if (host.startsWith('[')) {
+    const closingBracket = host.indexOf(']');
+    if (closingBracket === -1) return false;
+    hostname = host.slice(0, closingBracket + 1);
+    const suffix = host.slice(closingBracket + 1);
+    if (suffix !== '' && !/^:\d+$/.test(suffix)) return false;
+  } else {
+    const colonCount = host.split(':').length - 1;
+    if (colonCount > 1) return false;
+    hostname = colonCount === 1 ? host.slice(0, host.lastIndexOf(':')) : host;
+    if (colonCount === 1 && !/:\d+$/.test(host)) return false;
+  }
+
+  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
+}
+
+app.use((req, res, next) => {
+  if (!isLocalHost(req.headers.host)) {
+    res.status(403).type('text').send('Forbidden');
+    return;
+  }
+  next();
+});
+
 app.use(express.static(join(here, 'public')));
 
 app.get('/api/health', (req, res) => {
