@@ -197,6 +197,8 @@ Decision override: у цьому кроці показуються лише зг
 
 ## 8. Open questions
 
+- [ ] Додати outcome-level dashboard assertion для AC-11: назви моделей і частки токенів у відфільтрованому UI. — owner: maintainer, due: before ship
+- [ ] Додати dashboard integration assertion для AC-04: приховання недоступного проєкту й показ кількості пропущених проєктів. — owner: maintainer, due: before ship
 - [ ] Чи достатньо закритого набору полів журналу з ADR-0001 для назв, дат, токенів, відповідей агента й графіків, і які поля обов'язкові для сесії? Default now: читати лише поля з ADR-0001; відсутня назва дає fallback на ID, а сесія без іншого поля, потрібного для визначення періоду чи підрахунків, пропускається за AC-14. — owner: maintainer, due: before sdd:design
 - [ ] Чи потрібні періоди понад 7, 30 і 90 днів? Default now: доступні лише ці три пресети, довільний діапазон дат не підтримується. — owner: maintainer, due: before sdd:design
 
