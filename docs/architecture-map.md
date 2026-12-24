@@ -1,8 +1,8 @@
 ---
 status: current
 mode: current
-updated_at: "2026-11-17"
-reflects_commit: "1712a73"
+updated_at: "2026-12-24"
+reflects_commit: "57b8d8a"
 language: "node.js >=22 (ESM, \"type\":\"module\")"
 build_cmd: ""
 test_cmd: "npm run verify"
@@ -59,6 +59,7 @@ C4Container
 | Test helpers | `test/helpers.js` | test | кожен тест | `startServer()` на вільному порту; `CLAUDE_HOME=fixtures` |
 | Oracle | `test/oracle.js` | test | окремі тести | підрахунки з диска чистим Node (без shell) |
 | Scripts | `scripts/*.mjs` | infra | npm scripts | `pin-fixture-mtimes.mjs` (preverify/predemo); `demo.mjs` — ESM-модуль з named exports `startDemo()`, `demoEnvironment()`, `repoRoot`, `fixtureHome`; може бути заімпортований |
+| SDD toolchain | `.agents/`, `.codex/agents/`, `.claude/rules/` | developer tooling | skills/adapters loaded by the coding agent | Пайплайн документів і агентів SDD; не є runtime-модулем дашборду і не змінює межі читання сесій |
 
 ## Conventions (cited — the rules a new feature must match)
 
@@ -71,6 +72,7 @@ C4Container
 - **Inter-module communication:** прямий ESM-імпорт; HTTP між модулями відсутній
 - **UI / styling:** server-rendered template strings; один CSS-файл `public/style.css`; токени описані в `docs/design-system.md`; inline-скрипти та зовнішні ресурси заборонені CSP — `views/layout.js:66`
 - **XSS-захист:** усі значення з даних обов'язково через `esc()` перед вставкою в HTML — `.claude/rules/views.md:7`
+- **Developer pipeline:** `.agents/` містить правила й навички SDD, `.codex/agents/` реєструє рольові агенти для Codex; ця інфраструктура не додає runtime-залежностей і читає `.claude/sdd.local.md` як налаштування — `.agents/rules/sdd.md:1-5`, `.codex/agents/sdd-explorer.toml:1-3`
 
 ## Datastores
 
@@ -107,3 +109,5 @@ C4Container
 ## Reconciliation with the authored architecture doc
 
 Авторський `docs/architecture.md` відсутній. `AGENTS.md` та `views/AGENTS.md` є авторськими інструкційними документами і збігаються з тим, що знайдено в коді. Дрейф не виявлено, крім примітки вище щодо `claudeHome`/`home`-параметра.
+
+З коміту `1712a73` до `57b8d8a` runtime-код, модулі дашборду та machine-readable machine keys не змінилися. Додано developer-only SDD toolchain у `.agents/` і `.codex/agents/`; карта оновлена incremental, а не повним re-scan.

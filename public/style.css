@@ -224,7 +224,7 @@ main { flex: 1; padding-block: var(--s6) var(--s7); }
   gap: var(--s2) var(--s5);
   padding-block: var(--s4);
 }
-.foot code { color: var(--text-soft); font-size: var(--size-xs); }
+.foot code { color: var(--text-soft); font-size: var(--size-xs); overflow-wrap: anywhere; }
 
 /* ---- page header --------------------------------------------------------- */
 h1 { font-size: var(--size-xl); font-weight: 600; letter-spacing: -0.02em; margin: 0 0 var(--s1); }
@@ -322,12 +322,14 @@ h2 { font-size: var(--size-lg); font-weight: 600; margin: var(--s6) 0 var(--s3);
 .panel-head h2 { margin-bottom: var(--s3); }
 h2 .dim { font-weight: 400; font-size: var(--size-md); margin-left: var(--s2); }
 
-.chart-host { position: relative; }
+.chart-host { position: relative; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
 .chart-host > svg { display: block; width: 100%; height: auto; }
 .chart .col { outline: none; cursor: default; }
+.chart .hit { fill: transparent; pointer-events: all; }
+.chart .col > rect:not(.hit) { pointer-events: none; }
 .chart .col:focus-visible .hit { fill: var(--accent-tint); }
 .chart-tip {
-  position: absolute; z-index: 2; pointer-events: none;
+  position: absolute; z-index: 2; top: var(--s2); right: var(--s2); pointer-events: none;
   min-width: 12rem; max-width: 20rem;
   padding: var(--s2) var(--s3);
   border: 1px solid var(--line-strong); border-radius: var(--radius);
@@ -345,6 +347,16 @@ h2 .dim { font-weight: 400; font-size: var(--size-md); margin-left: var(--s2); }
 .chart .axis { stroke: var(--line-strong); }
 .chart .col:hover rect:not(.hit) { filter: brightness(0.85); }
 .chart .col:hover .hit { fill: var(--surface-sunken); }
+.chart rect.series-project-0 { fill: var(--mark-0); }
+.chart rect.series-project-1 { fill: var(--mark-1); }
+.chart rect.series-project-2 { fill: var(--mark-2); }
+.chart rect.series-project-3 { fill: var(--mark-3); }
+.chart rect.series-project-4 { fill: var(--mark-4); }
+.chart rect.series-project-5 { fill: var(--mark-5); }
+.chart rect.series-project-other { fill: var(--line-strong); }
+.chart rect.series-token-input { fill: var(--tok-in); }
+.chart rect.series-token-output { fill: var(--tok-out); }
+.chart rect.series-token-cache { fill: var(--tok-cache); }
 .chart-note { margin: calc(-1 * var(--s2)) 0 var(--s3); font-size: var(--size-sm); }
 .legend { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin-top: var(--s2); font-size: var(--size-sm); color: var(--text-soft); }
 .legend-item { display: inline-flex; align-items: center; gap: var(--s2); color: var(--text-soft); }
@@ -363,11 +375,12 @@ h2 .dim { font-weight: 400; font-size: var(--size-md); margin-left: var(--s2); }
 .models .dim strong { color: var(--text); }
 
 tbody tr.on { background: var(--accent-tint); }
-.spark { display: block; width: 160px; height: 22px; }
+.spark { display: block; width: 120px; height: 22px; }
 .spark rect { fill: var(--line-strong); }
 .spark rect.hot { fill: var(--accent); }
 td.spark-cell { width: 176px; }
 .charts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); }
+.chart-panel h2 { margin: 0 0 var(--s3); }
 .mark.swatch-out { background: var(--tok-out); }
 .mark.swatch-in { background: var(--tok-in); }
 .mark.swatch-cache { background: var(--tok-cache); }

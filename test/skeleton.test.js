@@ -18,6 +18,19 @@ test('the shell renders and declares a CSP', async () => {
   assert.match(html, /Content-Security-Policy/);
 });
 
+test('only loopback Host headers can access the dashboard', async () => {
+  const allowed = await srv.get('/', {
+    headers: { host: 'localhost:4180' },
+  });
+  assert.equal(allowed.status, 200);
+
+  const blocked = await srv.get('/', {
+    headers: { host: 'attacker.example' },
+  });
+  assert.equal(blocked.status, 403);
+  assert.equal(await blocked.text(), 'Forbidden');
+});
+
 test('the shell loads the theme script before the stylesheet and renders the theme toggle', async () => {
   const html = await srv.text('/');
   assert.ok(html.indexOf('<script src="/theme.js">') < html.indexOf('<link rel="stylesheet"'), 'theme.js must run before first paint');
