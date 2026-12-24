@@ -207,6 +207,62 @@ test('aggregates projects after the shared filters and keeps unreadable counts s
   assert.equal(dashboard.skippedProjects, 2);
 });
 
+test('builds daily project session and token series after the period and project filters', () => {
+  const firstSession = sessionForModel('session-a', 'project-a', 'model-a', 10, Date.UTC(2026, 7, 22, 12));
+  firstSession.answers[0] = {
+    ...firstSession.answers[0],
+    timestamp: Date.UTC(2026, 7, 21, 12),
+    outputTokens: 4,
+    cacheReadTokens: 2,
+    cacheCreationTokens: 1,
+  };
+  const secondSession = sessionForModel('session-b', 'project-a', 'model-a', 20, Date.UTC(2026, 7, 22, 18));
+  secondSession.answers[0].outputTokens = 5;
+
+  const dashboard = buildDashboard({
+    sessions: [
+      firstSession,
+      secondSession,
+      sessionForModel('session-c', 'project-b', 'model-b', 50, Date.UTC(2026, 7, 23, 12)),
+    ],
+    skippedSessions: 0,
+    skippedProjects: 0,
+  }, {
+    now: new Date(2026, 7, 23, 12),
+    period: 7,
+    project: 'project-a',
+  });
+
+  assert.deepEqual(dashboard.daily.days, [
+    '2026-08-17',
+    '2026-08-18',
+    '2026-08-19',
+    '2026-08-20',
+    '2026-08-21',
+    '2026-08-22',
+    '2026-08-23',
+  ]);
+  assert.deepEqual(dashboard.daily.sessionsByProject, [{
+    projectId: 'project-a',
+    name: 'project-a',
+    colorSlot: 0,
+    values: [0, 0, 0, 0, 0, 2, 0],
+  }]);
+  assert.deepEqual(dashboard.daily.tokensByType, [{
+    type: 'input',
+    total: 30,
+    values: [0, 0, 0, 0, 10, 20, 0],
+  }, {
+    type: 'output',
+    total: 9,
+    values: [0, 0, 0, 0, 4, 5, 0],
+  }, {
+    type: 'cache',
+    total: 3,
+    values: [0, 0, 0, 0, 3, 0, 0],
+  }]);
+});
+
 test('does not invent a project name or path when project metadata is absent', () => {
   assert.equal(typeof buildDashboard, 'function', 'session index must export buildDashboard');
   const index = indexSessions({ projectsDirectory: join(fixtureHome, 'projects') });

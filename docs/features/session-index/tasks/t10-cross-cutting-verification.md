@@ -5,12 +5,12 @@ layer: "tests"
 deps: ["T8", "T9"]
 blocks: []
 acs: []
-files_hint: ["test/", "fixtures/claude-home/", "scripts/pin-fixture-mtimes.mjs"]
+files_hint: ["lib/sessions/index.js", "views/session-index.js", "public/", "test/"]
 owner: "Maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T10 — Verify privacy, performance, and AC coverage
@@ -18,7 +18,7 @@ step: ""
 ## Place in the sequence
 
 - **Blocked by:** T8, T9 · **Blocks:** none · **Wave:** 6, final gate.
-- **Lane:** own lane; validates the integrated feature without changing feature modules.
+- **Lane:** final integration lane; close release-gate gaps discovered while validating acceptance criteria.
 
 ## Why (user story)
 
@@ -29,6 +29,8 @@ step: ""
 > — `spec.md §4, US-01/US-06, abridged` · full text: [spec.md](../spec.md)
 
 This task closes privacy, performance, completeness, and AC traceability gates.
+
+The AC trace found that the dashboard omitted the required daily charts and project sparklines. This task adds those missing documented panels before closing the integrated gate.
 
 ## Inlined context
 
@@ -62,11 +64,11 @@ All AC-01 through AC-14 are the release gate for this task.
 
 ## Checklist
 
-- [ ] Add synthetic 100-session benchmark coverage using `test/helpers.js` and `test/oracle.js`.
-- [ ] Assert initial and filter refresh timing targets against local measurements.
-- [ ] Assert no cache/session writes and no conversation fields in source or HTML.
-- [ ] Run `npm run verify` and fixture mtimes preverification.
-- [ ] Review the integrated page at desktop and at `max-width: 720px`.
+- [x] Add synthetic 100-session benchmark coverage using `test/helpers.js` and `test/oracle.js`.
+- [x] Assert initial and filter refresh timing targets against local measurements.
+- [x] Assert no cache/session writes and no conversation fields in source or HTML.
+- [x] Run `npm run verify` and fixture mtimes preverification.
+- [x] Review the integrated page at desktop and at `max-width: 720px`.
 
 ## Edge cases
 
@@ -78,6 +80,6 @@ All AC-01 through AC-14 are the release gate for this task.
 
 ## Definition of Done
 
-- [ ] `npm run verify` passes.
-- [ ] Synthetic 100-session p95 render and filter refresh meet spec targets.
-- [ ] Source/store inspection confirms zero cache writes and no conversation text.
+- [x] `npm run verify` passes.
+- [x] Synthetic 100-session p95 render and filter refresh meet spec targets.
+- [x] Source/store inspection confirms zero cache writes and no conversation text.

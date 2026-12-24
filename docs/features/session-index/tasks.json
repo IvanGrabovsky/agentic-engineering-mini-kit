@@ -107,9 +107,9 @@
       "deps": ["T8", "T9"],
       "acs": [],
       "dod": "All dashboard tests and 100-session benchmarks pass; no conversation fields are read or rendered",
-      "files_hint": ["test/", "fixtures/claude-home/", "scripts/pin-fixture-mtimes.mjs"],
+      "files_hint": ["lib/sessions/index.js", "views/session-index.js", "public/", "test/"],
       "file": "docs/features/session-index/tasks/t10-cross-cutting-verification.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

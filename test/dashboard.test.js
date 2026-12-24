@@ -102,9 +102,11 @@ test('GET / applies period, project, and search query state to the rendered pane
   assert.match(html, /data-period="7"/);
   assert.match(html, /data-project="-Users-demo-sources-checkout-api"/);
   assert.match(html, /class="stat-value">2<\/strong>/);
+  assert.match(html, /data-panel="charts"/);
+  assert.match(html, /data-series-id="-Users-demo-sources-checkout-api"/);
+  assert.doesNotMatch(html, /data-series-id="-Users-demo-sources-web-shop"|model-b/);
   assert.match(html, /Idempotency key test fix/);
   assert.doesNotMatch(html, /Cart rewrite/);
-  assert.doesNotMatch(html, /model-b/);
 });
 
 test('GET /api/health keeps reporting the configured source and home', async () => {
@@ -140,6 +142,7 @@ test('empty states distinguish data outside the period from no readable sessions
     assert.match(outsidePeriod, /class="empty"/);
     assert.match(outsidePeriod, /No sessions in this period/);
     assert.doesNotMatch(outsidePeriod, /No readable sessions with required metadata/);
+    assert.doesNotMatch(outsidePeriod, /data-panel="charts"|class="spark"/);
   } finally {
     for (const file of sessionFiles) utimesSync(file, now, now);
   }
@@ -166,12 +169,26 @@ test('renders the summary, project, model, and recent-session panels with escape
   assert.match(html, /Agent answers/);
   assert.match(html, /Tokens/);
   assert.match(html, /data-panel="projects"/);
+  assert.match(html, /data-panel="charts"/);
   assert.match(html, /data-panel="models"/);
   assert.match(html, /data-panel="recent"/);
+  assert.match(html, /class="spark"/);
+  assert.match(html, /aria-label="Sessions by project"/);
+  assert.match(html, /aria-label="Tokens by type"/);
+  assert.match(html, /data-tip=/);
   assert.match(html, /class="models-bar"/);
   assert.match(html, /href="\/sessions\/bbbbbbbb-2222-4222-8222-222222222222"/);
   assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.doesNotMatch(html, /<img src=x onerror=alert\(1\)>/);
+});
+
+test('serves chart tooltips through a local text-only script', async () => {
+  const response = await server.get('/chart-tips.js');
+  const script = await response.text();
+
+  assert.equal(response.status, 200);
+  assert.match(script, /textContent/);
+  assert.doesNotMatch(script, /innerHTML/);
 });
 
 test('shows a clear empty result for a search with no matching recent sessions', async () => {
