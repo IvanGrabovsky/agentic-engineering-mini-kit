@@ -54,7 +54,7 @@
       "dod": "Model token shares sum to the filtered token total",
       "files_hint": ["lib/sessions/", "test/session-index.test.js"],
       "file": "docs/features/session-index/tasks/t5-model-aggregation.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",

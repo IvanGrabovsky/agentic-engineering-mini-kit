@@ -9,8 +9,8 @@ files_hint: ["lib/sessions/", "test/session-index.test.js"]
 owner: "Maintainer"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T5 — Build model aggregation
@@ -66,9 +66,9 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Aggregate token usage by model after period/project filtering.
-- [ ] Return each model's share and count.
-- [ ] Use the filtered token total as the share denominator.
+- [x] Aggregate token usage by model after period/project filtering.
+- [x] Return each model's share and count.
+- [x] Use the filtered token total as the share denominator.
 
 ## Edge cases
 
@@ -79,5 +79,5 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] Unit tests verify model totals and shares for the selected period/project.
-- [ ] Shares sum to the filtered token total or expose no rows for an empty slice.
+- [x] Unit tests verify model totals and shares for the selected period/project.
+- [x] Shares sum to the filtered token total or expose no rows for an empty slice.

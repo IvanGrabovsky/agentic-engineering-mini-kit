@@ -46,6 +46,25 @@ function assistantRecord(title) {
   ].map((record) => JSON.stringify(record)).join('\n');
 }
 
+function sessionForModel(id, projectId, model, tokens, modifiedAt = Date.UTC(2026, 7, 20, 12)) {
+  return {
+    id,
+    projectId,
+    projectPath: `/demo/${projectId}`,
+    modifiedAt,
+    answers: [{
+      timestamp: modifiedAt,
+      model,
+      inputTokens: tokens,
+      outputTokens: 0,
+      cacheReadTokens: 0,
+      cacheCreationTokens: 0,
+    }],
+    tokenTotals: { input: tokens, output: 0, cacheRead: 0, cacheCreation: 0 },
+    totalTokens: tokens,
+  };
+}
+
 test('indexes eligible fixture sessions and counts records missing required metrics', () => {
   assert.equal(typeof indexSessions, 'function', 'session index module must export indexSessions');
   const result = indexSessions({ projectsDirectory: join(fixtureHome, 'projects') });
@@ -205,4 +224,38 @@ test('does not invent a project name or path when project metadata is absent', (
   assert.equal(dashboard.projects[0].name, null);
   assert.equal(dashboard.projects[0].path, null);
   assert.equal(dashboard.projects[0].sessionCount, 1);
+});
+
+test('aggregates model token shares within the selected project', () => {
+  assert.equal(typeof buildDashboard, 'function', 'session index must export buildDashboard');
+  const dashboard = buildDashboard({
+    sessions: [
+      sessionForModel('session-a', 'project-a', 'model-a', 100),
+      sessionForModel('session-b', 'project-a', 'model-b', 300),
+      sessionForModel('session-c', 'project-b', 'model-c', 9000),
+    ],
+    skippedSessions: 0,
+    skippedProjects: 0,
+  }, {
+    now: new Date(2026, 7, 23, 12),
+    project: 'project-a',
+  });
+
+  assert.ok(Array.isArray(dashboard.models), 'dashboard must contain model rows');
+  assert.deepEqual(dashboard.models, [
+    { model: 'model-b', tokens: 300, share: 0.75, rank: 1, colorSlot: 0 },
+    { model: 'model-a', tokens: 100, share: 0.25, rank: 2, colorSlot: 1 },
+  ]);
+});
+
+test('returns no model rows when the filtered token total is zero', () => {
+  assert.equal(typeof buildDashboard, 'function', 'session index must export buildDashboard');
+  const dashboard = buildDashboard({
+    sessions: [sessionForModel('session-a', 'project-a', 'model-a', 0)],
+    skippedSessions: 0,
+    skippedProjects: 0,
+  }, { now: new Date(2026, 7, 23, 12) });
+
+  assert.ok(Array.isArray(dashboard.models), 'dashboard must contain model rows');
+  assert.deepEqual(dashboard.models, []);
 });
