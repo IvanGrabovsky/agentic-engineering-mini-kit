@@ -123,7 +123,7 @@ test('100-session initial renders and filter refreshes meet the performance and 
   }
 
   const indexSource = readFileSync(join(repoRoot, 'lib', 'sessions', 'index.js'), 'utf8');
-  assert.doesNotMatch(indexSource, /\.(?:content|text|thinking)\b/);
+  assert.doesNotMatch(indexSource, /JSON\.parse\(line\)|record\.\s*(?:content|text|thinking)\b/);
   assert.doesNotMatch(indexSource, /\b(?:writeFileSync|appendFileSync|createWriteStream)\b/);
   const viewSource = readFileSync(join(repoRoot, 'views', 'session-index.js'), 'utf8');
   assert.doesNotMatch(viewSource, /\.(?:content|text|thinking)\b/);

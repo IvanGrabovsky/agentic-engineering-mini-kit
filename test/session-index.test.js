@@ -116,6 +116,41 @@ test('indexes eligible fixture sessions and counts records missing required metr
   assert.equal(titled.projectId, '-Users-demo-sources-checkout-api');
 });
 
+test('extracts allowed session metadata without retaining conversation payload fields', () => {
+  assert.equal(typeof indexSessions, 'function', 'session index module must export indexSessions');
+  const projectsDirectory = temporaryProjects();
+  const projectDirectory = join(projectsDirectory, 'project-id');
+  mkdirSync(projectDirectory, { recursive: true });
+  const file = join(projectDirectory, '12345678-1234-4234-8234-123456789abc.jsonl');
+  writeFileSync(file, [
+    JSON.stringify({ type: 'ai-title', aiTitle: 'Privacy-safe title' }),
+    JSON.stringify({
+      type: 'assistant',
+      timestamp: '2026-08-20T09:00:00.000Z',
+      cwd: '/demo/project',
+      content: 'PRIVATE_CONVERSATION_SENTINEL',
+      message: {
+        id: 'message-1',
+        model: 'model-a',
+        usage: {
+          input_tokens: 4,
+          output_tokens: 6,
+          cache_read_input_tokens: 2,
+          cache_creation_input_tokens: 3,
+        },
+      },
+    }),
+  ].join('\n'));
+
+  const result = indexSessions({ projectsDirectory });
+
+  assert.equal(result.sessions.length, 1);
+  assert.equal(result.sessions[0].title, 'Privacy-safe title');
+  assert.equal(result.sessions[0].projectPath, '/demo/project');
+  assert.equal(result.sessions[0].totalTokens, 15);
+  assert.doesNotMatch(JSON.stringify(result.sessions[0]), /PRIVATE_CONVERSATION_SENTINEL/);
+});
+
 test('memoizes unchanged session metadata and invalidates it when file metadata changes', () => {
   assert.equal(typeof indexSessions, 'function', 'session index module must export indexSessions');
   const projectsDirectory = temporaryProjects();
