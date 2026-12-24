@@ -151,3 +151,16 @@ test('distinguishes an empty period from the absence of readable sessions', () =
   }, { now: new Date(2026, 10, 1, 12) });
   assert.equal(noReadableSessions.emptyReason, 'no-readable-sessions');
 });
+
+test('summarizes eligible sessions, local active days, agent answers, and tokens', () => {
+  assert.equal(typeof buildDashboard, 'function', 'session index must export buildDashboard');
+  const index = indexSessions({ projectsDirectory: join(fixtureHome, 'projects') });
+  const dashboard = buildDashboard(index, { now: new Date(2026, 7, 23, 12) });
+
+  assert.deepEqual(dashboard.summary, {
+    sessionCount: 5,
+    activeDays: 4,
+    turns: 9,
+    tokens: 193040,
+  });
+});

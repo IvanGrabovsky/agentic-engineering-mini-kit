@@ -32,7 +32,7 @@
       "dod": "Session, active-day, turn, and token totals match fixture facts",
       "files_hint": ["lib/sessions/", "test/session-index.test.js"],
       "file": "docs/features/session-index/tasks/t3-summary-metrics.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",

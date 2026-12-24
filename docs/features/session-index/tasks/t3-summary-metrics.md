@@ -9,8 +9,8 @@ files_hint: ["lib/sessions/", "test/session-index.test.js"]
 owner: "Maintainer"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T3 — Build summary metrics
@@ -58,10 +58,10 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Count unique eligible sessions.
-- [ ] Count unique local dates containing agent answers.
-- [ ] Count agent answers as turns.
-- [ ] Sum tokens for the same filtered slice.
+- [x] Count unique eligible sessions.
+- [x] Count unique local dates containing agent answers.
+- [x] Count agent answers as turns.
+- [x] Sum tokens for the same filtered slice.
 
 ## Edge cases
 
@@ -72,5 +72,5 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] Unit tests assert the four summary totals against synthetic fixture facts.
-- [ ] Session/turn/token totals use only the common filtered slice.
+- [x] Unit tests assert the four summary totals against synthetic fixture facts.
+- [x] Session/turn/token totals use only the common filtered slice.
