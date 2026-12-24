@@ -1,0 +1,115 @@
+{
+  "slug": "session-index",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Build the session metadata index",
+      "layer": "infra",
+      "deps": [],
+      "acs": ["AC-14"],
+      "dod": "Synthetic fixtures are indexed, unreadable records are skipped, and no agent-home write occurs",
+      "files_hint": ["lib/claude/index.js", "lib/sessions/", "test/session-index.test.js"],
+      "file": "docs/features/session-index/tasks/t1-session-index.md",
+      "status": "todo"
+    },
+    {
+      "id": "T2",
+      "title": "Build period and project view model",
+      "layer": "app",
+      "deps": ["T1"],
+      "acs": ["AC-02", "AC-03", "AC-05", "AC-13", "AC-14"],
+      "dod": "7/30/90-day filtering and project filtering preserve only eligible sessions",
+      "files_hint": ["lib/sessions/", "test/session-index.test.js"],
+      "file": "docs/features/session-index/tasks/t2-period-project-view-model.md",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "Build summary metrics",
+      "layer": "app",
+      "deps": ["T2"],
+      "acs": ["AC-01"],
+      "dod": "Session, active-day, turn, and token totals match fixture facts",
+      "files_hint": ["lib/sessions/", "test/session-index.test.js"],
+      "file": "docs/features/session-index/tasks/t3-summary-metrics.md",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "Build project aggregation",
+      "layer": "domain",
+      "deps": ["T2"],
+      "acs": ["AC-04", "AC-06", "AC-10"],
+      "dod": "Project rows, unreadable counts, filtering, and project ranking are correct",
+      "files_hint": ["lib/sessions/", "test/session-index.test.js"],
+      "file": "docs/features/session-index/tasks/t4-project-aggregation.md",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "Build model aggregation",
+      "layer": "domain",
+      "deps": ["T2"],
+      "acs": ["AC-06", "AC-11"],
+      "dod": "Model token shares sum to the filtered token total",
+      "files_hint": ["lib/sessions/", "test/session-index.test.js"],
+      "file": "docs/features/session-index/tasks/t5-model-aggregation.md",
+      "status": "todo"
+    },
+    {
+      "id": "T6",
+      "title": "Build recent-session and search slices",
+      "layer": "app",
+      "deps": ["T2"],
+      "acs": ["AC-07", "AC-08", "AC-12"],
+      "dod": "Recent rows are capped/sorted and search is literal case-insensitive",
+      "files_hint": ["lib/sessions/", "test/session-index.test.js"],
+      "file": "docs/features/session-index/tasks/t6-recent-search.md",
+      "status": "todo"
+    },
+    {
+      "id": "T7",
+      "title": "Wire the dashboard route",
+      "layer": "ports",
+      "deps": ["T3", "T4", "T5", "T6"],
+      "acs": ["AC-06"],
+      "dod": "GET / passes validated query state and complete view model to SSR",
+      "files_hint": ["server.js", "test/dashboard.test.js"],
+      "file": "docs/features/session-index/tasks/t7-dashboard-route.md",
+      "status": "todo"
+    },
+    {
+      "id": "T8",
+      "title": "Render dashboard controls and states",
+      "layer": "ui",
+      "deps": ["T7"],
+      "acs": ["AC-02", "AC-03", "AC-05", "AC-09", "AC-13", "AC-14"],
+      "dod": "Period/project controls, invalid-period Note, empty and partial states render",
+      "files_hint": ["views/session-index.js", "public/style.css", "public/theme.js", "test/dashboard.test.js"],
+      "file": "docs/features/session-index/tasks/t8-dashboard-controls-states.md",
+      "status": "todo"
+    },
+    {
+      "id": "T9",
+      "title": "Render dashboard data panels",
+      "layer": "ui",
+      "deps": ["T7"],
+      "acs": ["AC-01", "AC-04", "AC-07", "AC-11"],
+      "dod": "Summary, project, model, and recent-session panels use design-system primitives",
+      "files_hint": ["views/session-index.js", "public/style.css", "test/dashboard.test.js"],
+      "file": "docs/features/session-index/tasks/t9-dashboard-data-panels.md",
+      "status": "todo"
+    },
+    {
+      "id": "T10",
+      "title": "Verify privacy, performance, and AC coverage",
+      "layer": "tests",
+      "deps": ["T8", "T9"],
+      "acs": [],
+      "dod": "All dashboard tests and 100-session benchmarks pass; no conversation fields are read or rendered",
+      "files_hint": ["test/", "fixtures/claude-home/", "scripts/pin-fixture-mtimes.mjs"],
+      "file": "docs/features/session-index/tasks/t10-cross-cutting-verification.md",
+      "status": "todo"
+    }
+  ]
+}
