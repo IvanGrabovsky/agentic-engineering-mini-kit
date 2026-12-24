@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { startServer } from './helpers.js';
 
 const home = mkdtempSync(join(tmpdir(), 'agent-ops-dashboard-test-'));
+const sessionFiles = [];
 const now = new Date();
 const timestamp = now.toISOString();
 
@@ -32,6 +33,20 @@ function addSession(projectId, projectPath, id, title, messageId) {
     }),
   ].join('\n'));
   utimesSync(file, now, now);
+  sessionFiles.push(file);
+}
+
+function addIncompleteSession() {
+  const directory = join(home, 'projects', '-Users-demo-sources-checkout-api');
+  const file = join(directory, 'dddddddd-4444-4444-8444-444444444444.jsonl');
+  writeFileSync(file, JSON.stringify({
+    type: 'assistant',
+    timestamp,
+    cwd: '/Users/demo/sources/checkout-api',
+    message: { id: 'message-incomplete', model: 'model-a' },
+  }));
+  utimesSync(file, now, now);
+  sessionFiles.push(file);
 }
 
 addSession(
@@ -55,6 +70,7 @@ addSession(
   'Cart rewrite',
   'message-3',
 );
+addIncompleteSession();
 process.env.CLAUDE_HOME = home;
 
 const server = await startServer();
@@ -95,4 +111,46 @@ test('GET /api/health keeps reporting the configured source and home', async () 
   assert.equal(response.ok, true);
   assert.ok(response.sources.some((source) => source.id === 'claude'));
   assert.equal(response.claudeHome, home);
+});
+
+test('invalid periods retain the previous selection and explain the accepted presets', async () => {
+  const html = await server.text('/?period=14&previousPeriod=7');
+
+  assert.match(html, /data-period="7"/);
+  assert.match(html, /Choose 7, 30, or 90 days/);
+  assert.match(html, /aria-current="true"/);
+});
+
+test('partial data reports skipped sessions without exposing their source error', async () => {
+  const html = await server.text('/');
+
+  assert.match(html, /class="note"/);
+  assert.match(html, /1 session skipped/);
+  assert.doesNotMatch(html, /message-incomplete/);
+});
+
+test('empty states distinguish data outside the period from no readable sessions', async () => {
+  const oldDate = new Date(2020, 0, 1);
+  for (const file of sessionFiles) utimesSync(file, oldDate, oldDate);
+
+  try {
+    const outsidePeriod = await server.text('/');
+    assert.match(outsidePeriod, /class="empty"/);
+    assert.match(outsidePeriod, /No sessions in this period/);
+    assert.doesNotMatch(outsidePeriod, /No readable sessions with required metadata/);
+  } finally {
+    for (const file of sessionFiles) utimesSync(file, now, now);
+  }
+
+  const emptyHome = mkdtempSync(join(tmpdir(), 'agent-ops-empty-home-'));
+  const previousHome = process.env.CLAUDE_HOME;
+  process.env.CLAUDE_HOME = emptyHome;
+  try {
+    const noReadableSessions = await server.text('/');
+    assert.match(noReadableSessions, /class="empty"/);
+    assert.match(noReadableSessions, /No readable sessions with required metadata/);
+  } finally {
+    process.env.CLAUDE_HOME = previousHome;
+    rmSync(emptyHome, { recursive: true, force: true });
+  }
 });

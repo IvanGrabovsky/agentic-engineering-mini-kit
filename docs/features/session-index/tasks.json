@@ -87,7 +87,7 @@
       "dod": "Period/project controls, invalid-period Note, empty and partial states render",
       "files_hint": ["views/session-index.js", "public/style.css", "public/theme.js", "test/dashboard.test.js"],
       "file": "docs/features/session-index/tasks/t8-dashboard-controls-states.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",

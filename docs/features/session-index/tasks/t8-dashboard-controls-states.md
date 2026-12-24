@@ -9,8 +9,8 @@ files_hint: ["views/session-index.js", "public/style.css", "public/theme.js", "t
 owner: "Maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T8 — Render dashboard controls and states
@@ -86,11 +86,11 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Add a period segmented-control and project/search controls to `views/session-index.js`.
-- [ ] Render validation Note and retain the active period.
-- [ ] Render `empty()` for no eligible sessions and explain whether data exists outside the period or is unreadable.
-- [ ] Render skipped-session/project counts without raw paths or errors.
-- [ ] Preserve the existing pre-paint theme behavior.
+- [x] Add a period segmented-control and project/search controls to `views/session-index.js`.
+- [x] Render validation Note and retain the active period.
+- [x] Render `empty()` for no eligible sessions and explain whether data exists outside the period or is unreadable.
+- [x] Render skipped-session/project counts without raw paths or errors.
+- [x] Preserve the existing pre-paint theme behavior.
 
 ## Edge cases
 
@@ -102,5 +102,5 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] HTML tests cover controls, Note, empty state, theme script, and partial-count rendering.
-- [ ] Every value is escaped and CSP remains unchanged.
+- [x] HTML tests cover controls, Note, empty state, theme script, and partial-count rendering.
+- [x] Every value is escaped and CSP remains unchanged.
