@@ -9,8 +9,8 @@ files_hint: ["lib/claude/index.js", "lib/sessions/", "test/session-index.test.js
 owner: "Maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T1 — Build the session metadata index
@@ -62,11 +62,11 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Add a synchronous session-index module under `lib/sessions/`.
-- [ ] Scan only `CLAUDE_HOME/projects/` metadata and approved journal fields; derive ID from the JSONL filename.
-- [ ] Memoize by project/session path, size, and mtime without persistence.
-- [ ] Count eligible-but-skipped sessions and unreadable projects separately.
-- [ ] Add fixture tests for missing required metadata and missing journal title fallback.
+- [x] Add a synchronous session-index module under `lib/sessions/`.
+- [x] Scan only `CLAUDE_HOME/projects/` metadata and approved journal fields; derive ID from the JSONL filename.
+- [x] Memoize by project/session path, size, and mtime without persistence.
+- [x] Count eligible-but-skipped sessions and unreadable projects separately.
+- [x] Add fixture tests for missing required metadata and missing journal title fallback.
 
 ## Edge cases
 
@@ -78,6 +78,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] Unit tests verify indexing, title fallback, memo invalidation, and skipped counts.
-- [ ] The source scan contains no conversation-message fields or write operation.
-- [ ] Every Hard Rule inlined above still holds.
+- [x] Unit tests verify indexing, title fallback, memo invalidation, and skipped counts.
+- [x] The source scan contains no conversation-message fields or write operation.
+- [x] Every Hard Rule inlined above still holds.

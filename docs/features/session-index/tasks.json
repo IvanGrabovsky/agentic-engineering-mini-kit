@@ -10,7 +10,7 @@
       "dod": "Synthetic fixtures are indexed, unreadable records are skipped, and no agent-home write occurs",
       "files_hint": ["lib/claude/index.js", "lib/sessions/", "test/session-index.test.js"],
       "file": "docs/features/session-index/tasks/t1-session-index.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",
