@@ -1,7 +1,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  linkSync,
+  copyFileSync,
   mkdtempSync,
   mkdirSync,
   readFileSync,
@@ -56,7 +56,7 @@ for (let sample = 0; sample < sampleCount; sample += 1) {
   const home = join(root, `home-${sample}`);
   const projectDirectory = join(home, 'projects', projectId);
   mkdirSync(projectDirectory, { recursive: true });
-  for (const filename of filenames) linkSync(templateFile, join(projectDirectory, filename));
+  for (const filename of filenames) copyFileSync(templateFile, join(projectDirectory, filename));
   homes.push(home);
 }
 
