@@ -9,8 +9,8 @@ files_hint: ["server.js", "test/dashboard.test.js"]
 owner: "Maintainer"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T7 — Wire the dashboard route
@@ -62,10 +62,10 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Replace `GET /` skeleton in `server.js` with session-index view-model assembly.
-- [ ] Read `period`, `project`, and `q` query parameters.
-- [ ] Pass source/home metadata and complete view model to the dashboard view.
-- [ ] Preserve `/api/health` behavior.
+- [x] Replace `GET /` skeleton in `server.js` with session-index view-model assembly.
+- [x] Read `period`, `project`, and `q` query parameters.
+- [x] Pass source/home metadata and complete view model to the dashboard view.
+- [x] Preserve `/api/health` behavior.
 
 ## Edge cases
 
@@ -76,5 +76,5 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] HTTP tests verify default/filtered route output and unchanged `/api/health`.
-- [ ] The route applies no conversation-text fields.
+- [x] HTTP tests verify default/filtered route output and unchanged `/api/health`.
+- [x] The route applies no conversation-text fields.

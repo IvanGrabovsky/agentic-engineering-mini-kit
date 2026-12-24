@@ -76,7 +76,7 @@
       "dod": "GET / passes validated query state and complete view model to SSR",
       "files_hint": ["server.js", "test/dashboard.test.js"],
       "file": "docs/features/session-index/tasks/t7-dashboard-route.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",

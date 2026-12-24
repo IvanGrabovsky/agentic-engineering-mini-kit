@@ -1,9 +1,10 @@
 import express from 'express';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { claudeHome } from './lib/claude/index.js';
+import { claude, claudeHome } from './lib/claude/index.js';
+import { buildDashboard, indexSessions } from './lib/sessions/index.js';
 import { listSources } from './lib/sources.js';
-import { layout, empty, esc } from './views/layout.js';
+import { renderSessionIndex } from './views/session-index.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const app = express();
@@ -15,11 +16,16 @@ app.get('/api/health', (req, res) => {
 });
 
 app.get('/', (req, res) => {
-  res.type('html').send(layout({
-    title: 'agent-ops',
-    body: `<h1>agent-ops</h1>
-<p class="sub">Reading ${esc(claudeHome())}</p>
-${empty('No slice is wired up yet.')}`,
+  const dashboard = buildDashboard(indexSessions(), {
+    period: req.query.period,
+    previousPeriod: req.query.previousPeriod,
+    project: req.query.project,
+    q: req.query.q,
+  });
+  res.type('html').send(renderSessionIndex({
+    dashboard,
+    source: claude.label,
+    home: claudeHome(),
   }));
 });
 
