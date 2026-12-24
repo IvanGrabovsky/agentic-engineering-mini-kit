@@ -66,6 +66,40 @@ function sessionForModel(id, projectId, model, tokens, modifiedAt = Date.UTC(202
   };
 }
 
+test('excludes answers outside the selected period', () => {
+  const session = sessionForModel(
+    'session-outside-period',
+    'project-a',
+    'model-a',
+    100,
+    Date.UTC(2026, 7, 23, 12),
+  );
+  session.answers = [{
+    timestamp: Date.UTC(2026, 0, 1, 12),
+    model: 'model-a',
+    inputTokens: 100,
+    outputTokens: 0,
+    cacheReadTokens: 0,
+    cacheCreationTokens: 0,
+  }];
+  session.totalTokens = 100;
+
+  const dashboard = buildDashboard({
+    sessions: [session],
+    skippedSessions: 0,
+    skippedProjects: 0,
+  }, {
+    now: new Date(2026, 7, 23, 12),
+    period: 30,
+  });
+
+  assert.equal(dashboard.summary.turns, 0);
+  assert.equal(dashboard.summary.tokens, 0);
+  assert.equal(dashboard.summary.activeDays, 0);
+  assert.deepEqual(dashboard.models, []);
+  assert.equal(dashboard.daily.tokensByType.length, 0);
+});
+
 test('indexes eligible fixture sessions and counts records missing required metrics', () => {
   assert.equal(typeof indexSessions, 'function', 'session index module must export indexSessions');
   const result = indexSessions({ projectsDirectory: join(fixtureHome, 'projects') });
