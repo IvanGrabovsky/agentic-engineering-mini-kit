@@ -98,7 +98,7 @@
       "dod": "Summary, project, model, and recent-session panels use design-system primitives",
       "files_hint": ["views/session-index.js", "public/style.css", "test/dashboard.test.js"],
       "file": "docs/features/session-index/tasks/t9-dashboard-data-panels.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",

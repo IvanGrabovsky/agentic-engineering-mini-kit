@@ -12,7 +12,7 @@
 | T6 | Build recent-session and search slices | app | Maintainer | M | T2 | done | COMMIT |
 | T7 | Wire the dashboard route | ports | Maintainer | S | T3, T4, T5, T6 | done | COMMIT |
 | T8 | Render dashboard controls and states | ui | Maintainer | M | T7 | done | COMMIT |
-| T9 | Render dashboard data panels | ui | Maintainer | M | T7 | todo | — |
+| T9 | Render dashboard data panels | ui | Maintainer | M | T7 | done | COMMIT |
 | T10 | Verify privacy, performance, and AC coverage | tests | Maintainer | M | T8, T9 | todo | — |
 
 **Total:** 10 tasks, ~5 person-days.

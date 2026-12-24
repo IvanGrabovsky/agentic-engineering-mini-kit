@@ -9,8 +9,8 @@ files_hint: ["views/session-index.js", "public/style.css", "test/dashboard.test.
 owner: "Maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T9 — Render dashboard data panels
@@ -86,10 +86,10 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Render the four summary numbers with existing icons and stat strip.
-- [ ] Render project rows, project marks, unreadable-project count, and 20-row recent table.
-- [ ] Render model share bar and model rows.
-- [ ] Escape names, paths, titles, and IDs before HTML insertion.
+- [x] Render the four summary numbers with existing icons and stat strip.
+- [x] Render project rows, project marks, unreadable-project count, and 20-row recent table.
+- [x] Render model share bar and model rows.
+- [x] Escape names, paths, titles, and IDs before HTML insertion.
 
 ## Edge cases
 
@@ -101,5 +101,5 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] HTML tests verify all four panels and the 20-row display limit.
-- [ ] Data names and paths pass through `esc()` and all existing CSS tokens are reused.
+- [x] HTML tests verify all four panels and the 20-row display limit.
+- [x] Data names and paths pass through `esc()` and all existing CSS tokens are reused.

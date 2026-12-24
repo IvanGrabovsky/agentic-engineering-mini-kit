@@ -10,7 +10,7 @@ const sessionFiles = [];
 const now = new Date();
 const timestamp = now.toISOString();
 
-function addSession(projectId, projectPath, id, title, messageId) {
+function addSession(projectId, projectPath, id, title, messageId, model = 'model-a') {
   const directory = join(home, 'projects', projectId);
   mkdirSync(directory, { recursive: true });
   const file = join(directory, `${id}.jsonl`);
@@ -22,7 +22,7 @@ function addSession(projectId, projectPath, id, title, messageId) {
       cwd: projectPath,
       message: {
         id: messageId,
-        model: 'model-a',
+        model,
         usage: {
           input_tokens: 10,
           output_tokens: 20,
@@ -60,7 +60,7 @@ addSession(
   '-Users-demo-sources-checkout-api',
   '/Users/demo/sources/checkout-api',
   'bbbbbbbb-2222-4222-8222-222222222222',
-  'Second checkout task',
+  '<img src=x onerror=alert(1)>',
   'message-2',
 );
 addSession(
@@ -69,6 +69,7 @@ addSession(
   'cccccccc-3333-4333-8333-333333333333',
   'Cart rewrite',
   'message-3',
+  'model-b',
 );
 addIncompleteSession();
 process.env.CLAUDE_HOME = home;
@@ -85,7 +86,7 @@ test('GET / renders the default dashboard view model', async () => {
 
   assert.equal(response.status, 200);
   assert.match(html, /data-period="30"/);
-  assert.match(html, /3 sessions/);
+  assert.match(html, /class="stat-value">3<\/strong>/);
 });
 
 test('GET / applies period, project, and search query state to the rendered panels', async () => {
@@ -100,9 +101,10 @@ test('GET / applies period, project, and search query state to the rendered pane
   assert.equal(response.status, 200);
   assert.match(html, /data-period="7"/);
   assert.match(html, /data-project="-Users-demo-sources-checkout-api"/);
-  assert.match(html, /2 sessions/);
+  assert.match(html, /class="stat-value">2<\/strong>/);
   assert.match(html, /Idempotency key test fix/);
   assert.doesNotMatch(html, /Cart rewrite/);
+  assert.doesNotMatch(html, /model-b/);
 });
 
 test('GET /api/health keeps reporting the configured source and home', async () => {
@@ -153,4 +155,29 @@ test('empty states distinguish data outside the period from no readable sessions
     process.env.CLAUDE_HOME = previousHome;
     rmSync(emptyHome, { recursive: true, force: true });
   }
+});
+
+test('renders the summary, project, model, and recent-session panels with escaped data', async () => {
+  const html = await server.text('/');
+
+  assert.match(html, /class="stats"/);
+  assert.match(html, /Sessions/);
+  assert.match(html, /Active days/);
+  assert.match(html, /Agent answers/);
+  assert.match(html, /Tokens/);
+  assert.match(html, /data-panel="projects"/);
+  assert.match(html, /data-panel="models"/);
+  assert.match(html, /data-panel="recent"/);
+  assert.match(html, /class="models-bar"/);
+  assert.match(html, /href="\/sessions\/bbbbbbbb-2222-4222-8222-222222222222"/);
+  assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.doesNotMatch(html, /<img src=x onerror=alert\(1\)>/);
+});
+
+test('shows a clear empty result for a search with no matching recent sessions', async () => {
+  const html = await server.text('/?q=does-not-exist');
+
+  assert.match(html, /No sessions match your search/);
+  assert.match(html, /class="stat-value">3<\/strong>/);
+  assert.doesNotMatch(html, /href="\/sessions\//);
 });
