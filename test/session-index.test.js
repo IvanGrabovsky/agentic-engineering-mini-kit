@@ -6,8 +6,9 @@ import { join } from 'node:path';
 import { fixtureHome } from './helpers.js';
 
 let indexSessions;
+let buildDashboard;
 try {
-  ({ indexSessions } = await import('../lib/sessions/index.js'));
+  ({ indexSessions, buildDashboard } = await import('../lib/sessions/index.js'));
 } catch (error) {
   if (error.code !== 'ERR_MODULE_NOT_FOUND'
     || error.url !== new URL('../lib/sessions/index.js', import.meta.url).href) throw error;
@@ -98,4 +99,55 @@ test('skips sessions with incomplete required metadata instead of returning part
 
   assert.deepEqual(result.sessions, []);
   assert.equal(result.skippedSessions, 1);
+});
+
+test('defaults to 30 local calendar days and filters to a selected project', () => {
+  assert.equal(typeof buildDashboard, 'function', 'session index must export buildDashboard');
+  const index = indexSessions({ projectsDirectory: join(fixtureHome, 'projects') });
+  const now = new Date(2026, 7, 23, 12);
+
+  const dashboard = buildDashboard(index, { now });
+  assert.equal(dashboard.period, 30);
+  assert.equal(dashboard.sessions.length, 5);
+
+  const project = buildDashboard(index, {
+    now,
+    period: '30',
+    project: '-Users-demo-sources-checkout-api',
+  });
+  assert.equal(project.sessions.length, 3);
+  assert.ok(project.sessions.every((session) => session.projectId === '-Users-demo-sources-checkout-api'));
+});
+
+test('rejects an invalid period and keeps the previous valid period with an explanation', () => {
+  assert.equal(typeof buildDashboard, 'function', 'session index must export buildDashboard');
+  const index = indexSessions({ projectsDirectory: join(fixtureHome, 'projects') });
+  const dashboard = buildDashboard(index, {
+    now: new Date(2026, 7, 23, 12),
+    period: '14',
+    previousPeriod: '7',
+  });
+
+  assert.equal(dashboard.period, 7);
+  assert.ok(dashboard.periodError);
+  assert.deepEqual(dashboard.availablePeriods, [7, 30, 90]);
+});
+
+test('distinguishes an empty period from the absence of readable sessions', () => {
+  assert.equal(typeof buildDashboard, 'function', 'session index must export buildDashboard');
+  const index = indexSessions({ projectsDirectory: join(fixtureHome, 'projects') });
+
+  const outsidePeriod = buildDashboard(index, {
+    now: new Date(2026, 10, 1, 12),
+    period: '7',
+  });
+  assert.deepEqual(outsidePeriod.sessions, []);
+  assert.equal(outsidePeriod.emptyReason, 'outside-period');
+
+  const noReadableSessions = buildDashboard({
+    sessions: [],
+    skippedSessions: 0,
+    skippedProjects: 0,
+  }, { now: new Date(2026, 10, 1, 12) });
+  assert.equal(noReadableSessions.emptyReason, 'no-readable-sessions');
 });

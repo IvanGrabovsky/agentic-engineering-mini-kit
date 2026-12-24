@@ -9,8 +9,8 @@ files_hint: ["lib/sessions/", "test/session-index.test.js"]
 owner: "Maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T2 — Build period and project view model
@@ -94,11 +94,11 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Implement 7/30/90-day preset selection using local calendar dates.
-- [ ] Apply project filter before every aggregate.
-- [ ] Preserve the previous valid period for invalid input and return a validation note.
-- [ ] Produce in-period, outside-period, no-readable-session, and skipped-session empty-state facts.
-- [ ] Exclude sessions missing eligibility or metric metadata.
+- [x] Implement 7/30/90-day preset selection using local calendar dates.
+- [x] Apply project filter before every aggregate.
+- [x] Preserve the previous valid period for invalid input and return a validation note.
+- [x] Produce in-period, outside-period, no-readable-session, and skipped-session empty-state facts.
+- [x] Exclude sessions missing eligibility or metric metadata.
 
 ## Edge cases
 
@@ -111,5 +111,5 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] Unit tests cover default, invalid, empty, outside-period, project, and skipped-session states.
-- [ ] The complete view model applies one consistent period/project slice.
+- [x] Unit tests cover default, invalid, empty, outside-period, project, and skipped-session states.
+- [x] The complete view model applies one consistent period/project slice.

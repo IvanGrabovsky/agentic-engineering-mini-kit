@@ -5,7 +5,7 @@
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
 | T1 | Build the session metadata index | infra | Maintainer | M | — | done | COMMIT |
-| T2 | Build period and project view model | app | Maintainer | M | T1 | todo | — |
+| T2 | Build period and project view model | app | Maintainer | M | T1 | done | COMMIT |
 | T3 | Build summary metrics | app | Maintainer | S | T2 | todo | — |
 | T4 | Build project aggregation | domain | Maintainer | M | T2 | todo | — |
 | T5 | Build model aggregation | domain | Maintainer | S | T2 | todo | — |

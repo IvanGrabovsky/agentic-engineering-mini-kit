@@ -21,7 +21,7 @@
       "dod": "7/30/90-day filtering and project filtering preserve only eligible sessions",
       "files_hint": ["lib/sessions/", "test/session-index.test.js"],
       "file": "docs/features/session-index/tasks/t2-period-project-view-model.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",
