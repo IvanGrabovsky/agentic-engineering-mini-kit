@@ -7,7 +7,7 @@
 | T1 | Build the session metadata index | infra | Maintainer | M | — | done | COMMIT |
 | T2 | Build period and project view model | app | Maintainer | M | T1 | done | COMMIT |
 | T3 | Build summary metrics | app | Maintainer | S | T2 | done | COMMIT |
-| T4 | Build project aggregation | domain | Maintainer | M | T2 | todo | — |
+| T4 | Build project aggregation | domain | Maintainer | M | T2 | done | COMMIT |
 | T5 | Build model aggregation | domain | Maintainer | S | T2 | todo | — |
 | T6 | Build recent-session and search slices | app | Maintainer | M | T2 | todo | — |
 | T7 | Wire dashboard route | ports | Maintainer | S | T3, T4, T5, T6 | todo | — |

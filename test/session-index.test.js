@@ -164,3 +164,45 @@ test('summarizes eligible sessions, local active days, agent answers, and tokens
     tokens: 193040,
   });
 });
+
+test('aggregates projects after the shared filters and keeps unreadable counts separate', () => {
+  assert.equal(typeof buildDashboard, 'function', 'session index must export buildDashboard');
+  const index = indexSessions({ projectsDirectory: join(fixtureHome, 'projects') });
+  const dashboard = buildDashboard({ ...index, skippedProjects: 2 }, {
+    now: new Date(2026, 7, 23, 12),
+    project: '-Users-demo-sources-checkout-api',
+  });
+
+  assert.ok(Array.isArray(dashboard.projects), 'dashboard must contain project rows');
+  assert.equal(dashboard.projects.length, 1);
+  assert.deepEqual(dashboard.projects[0], {
+    id: '-Users-demo-sources-checkout-api',
+    name: 'checkout-api',
+    path: '/Users/demo/sources/checkout-api',
+    sessionCount: 3,
+    tokens: 112470,
+    rank: 1,
+    colorSlot: 0,
+  });
+  assert.equal(dashboard.skippedProjects, 2);
+});
+
+test('does not invent a project name or path when project metadata is absent', () => {
+  assert.equal(typeof buildDashboard, 'function', 'session index must export buildDashboard');
+  const index = indexSessions({ projectsDirectory: join(fixtureHome, 'projects') });
+  const session = {
+    ...index.sessions[0],
+    projectId: 'unreadable-project',
+    projectPath: null,
+  };
+  const dashboard = buildDashboard({
+    sessions: [session],
+    skippedSessions: 0,
+    skippedProjects: 0,
+  }, { now: new Date(2026, 7, 23, 12) });
+
+  assert.ok(Array.isArray(dashboard.projects), 'dashboard must contain project rows');
+  assert.equal(dashboard.projects[0].name, null);
+  assert.equal(dashboard.projects[0].path, null);
+  assert.equal(dashboard.projects[0].sessionCount, 1);
+});

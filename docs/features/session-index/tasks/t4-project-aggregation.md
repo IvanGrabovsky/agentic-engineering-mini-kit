@@ -9,8 +9,8 @@ files_hint: ["lib/sessions/", "test/session-index.test.js"]
 owner: "Maintainer"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T4 — Build project aggregation
@@ -78,10 +78,10 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Aggregate session count and token count per project.
-- [ ] Rank projects for the fixed project-mark slots.
-- [ ] Emit unreadable project count without exposing a guessed name.
-- [ ] Apply project ID filtering to project rows and all downstream views.
+- [x] Aggregate session count and token count per project.
+- [x] Rank projects for the fixed project-mark slots.
+- [x] Emit unreadable project count without exposing a guessed name.
+- [x] Apply project ID filtering to project rows and all downstream views.
 
 ## Edge cases
 
@@ -93,5 +93,5 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] Unit tests cover project totals, rank, unreadable paths, and cross-panel filtering.
-- [ ] Project aggregation exposes no raw unreadable filesystem error or conversation text.
+- [x] Unit tests cover project totals, rank, unreadable paths, and cross-panel filtering.
+- [x] Project aggregation exposes no raw unreadable filesystem error or conversation text.

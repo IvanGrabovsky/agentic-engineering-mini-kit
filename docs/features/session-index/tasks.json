@@ -43,7 +43,7 @@
       "dod": "Project rows, unreadable counts, filtering, and project ranking are correct",
       "files_hint": ["lib/sessions/", "test/session-index.test.js"],
       "file": "docs/features/session-index/tasks/t4-project-aggregation.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",
