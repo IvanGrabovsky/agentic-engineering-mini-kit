@@ -226,7 +226,7 @@ test('skips sessions with incomplete required metadata instead of returning part
 test('defaults to 30 local calendar days and filters to a selected project', () => {
   assert.equal(typeof buildDashboard, 'function', 'session index must export buildDashboard');
   const index = indexSessions({ projectsDirectory: join(fixtureHome, 'projects') });
-  const now = new Date(2026, 7, 23, 12);
+  const now = new Date(2026, 11, 23, 12);
 
   const dashboard = buildDashboard(index, { now });
   assert.equal(dashboard.period, 30);
@@ -245,7 +245,7 @@ test('rejects an invalid period and keeps the previous valid period with an expl
   assert.equal(typeof buildDashboard, 'function', 'session index must export buildDashboard');
   const index = indexSessions({ projectsDirectory: join(fixtureHome, 'projects') });
   const dashboard = buildDashboard(index, {
-    now: new Date(2026, 7, 23, 12),
+    now: new Date(2026, 11, 23, 12),
     period: '14',
     previousPeriod: '7',
   });
@@ -277,7 +277,7 @@ test('distinguishes an empty period from the absence of readable sessions', () =
 test('summarizes eligible sessions, local active days, agent answers, and tokens', () => {
   assert.equal(typeof buildDashboard, 'function', 'session index must export buildDashboard');
   const index = indexSessions({ projectsDirectory: join(fixtureHome, 'projects') });
-  const dashboard = buildDashboard(index, { now: new Date(2026, 7, 23, 12) });
+  const dashboard = buildDashboard(index, { now: new Date(2026, 11, 23, 12) });
 
   assert.deepEqual(dashboard.summary, {
     sessionCount: 5,
@@ -291,7 +291,7 @@ test('aggregates projects after the shared filters and keeps unreadable counts s
   assert.equal(typeof buildDashboard, 'function', 'session index must export buildDashboard');
   const index = indexSessions({ projectsDirectory: join(fixtureHome, 'projects') });
   const dashboard = buildDashboard({ ...index, skippedProjects: 2 }, {
-    now: new Date(2026, 7, 23, 12),
+    now: new Date(2026, 11, 23, 12),
     project: '-Users-demo-sources-checkout-api',
   });
 
@@ -377,7 +377,7 @@ test('does not invent a project name or path when project metadata is absent', (
     sessions: [session],
     skippedSessions: 0,
     skippedProjects: 0,
-  }, { now: new Date(2026, 7, 23, 12) });
+  }, { now: new Date(2026, 11, 23, 12) });
 
   assert.ok(Array.isArray(dashboard.projects), 'dashboard must contain project rows');
   assert.equal(dashboard.projects[0].name, null);
@@ -451,7 +451,7 @@ test('searches literal case-insensitive titles and project paths without changin
   const index = indexSessions({ projectsDirectory: join(fixtureHome, 'projects') });
 
   const titleMatch = buildDashboard(index, {
-    now: new Date(2026, 7, 23, 12),
+    now: new Date(2026, 11, 23, 12),
     q: 'IDEMPOTENCY',
   });
   assert.ok(Array.isArray(titleMatch.recentSessions), 'dashboard must contain recent session rows');
@@ -459,7 +459,7 @@ test('searches literal case-insensitive titles and project paths without changin
   assert.equal(titleMatch.recentSessions[0].title, 'Idempotency key test fix');
 
   const pathMatch = buildDashboard(index, {
-    now: new Date(2026, 7, 23, 12),
+    now: new Date(2026, 11, 23, 12),
     q: 'WEB-SHOP',
   });
   assert.ok(Array.isArray(pathMatch.recentSessions), 'dashboard must contain recent session rows');
@@ -467,7 +467,7 @@ test('searches literal case-insensitive titles and project paths without changin
   assert.equal(pathMatch.recentSessions[0].projectPath, '/Users/demo/sources/web-shop');
 
   const noMatch = buildDashboard(index, {
-    now: new Date(2026, 7, 23, 12),
+    now: new Date(2026, 11, 23, 12),
     q: '[a-z]',
   });
   assert.ok(Array.isArray(noMatch.recentSessions), 'dashboard must contain recent session rows');

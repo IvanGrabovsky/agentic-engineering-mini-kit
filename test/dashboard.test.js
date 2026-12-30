@@ -117,6 +117,19 @@ test('GET /api/health keeps reporting the configured source and home', async () 
   assert.equal(response.claudeHome, home);
 });
 
+test('only loopback Host headers can access the dashboard', async () => {
+  const allowed = await server.get('/', {
+    headers: { host: 'localhost:4180' },
+  });
+  assert.equal(allowed.status, 200);
+
+  const blocked = await server.get('/', {
+    headers: { host: 'attacker.example' },
+  });
+  assert.equal(blocked.status, 403);
+  assert.equal(await blocked.text(), 'Forbidden');
+});
+
 test('invalid periods retain the previous selection and explain the accepted presets', async () => {
   const html = await server.text('/?period=14&previousPeriod=7');
 
