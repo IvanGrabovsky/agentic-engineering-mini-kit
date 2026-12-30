@@ -2,7 +2,7 @@
 status: current
 mode: current
 updated_at: "2026-12-24"
-reflects_commit: "57b8d8a"
+reflects_commit: "6e8d028f16ac5c16ab7986324989b3da96c82b92"
 language: "node.js >=22 (ESM, \"type\":\"module\")"
 build_cmd: ""
 test_cmd: "npm run verify"
@@ -23,7 +23,7 @@ frontend: "server-rendered HTML; no framework"
 - Мова / рантайм: Node.js >=22 ESM — `package.json:5-8`
 - Фреймворки: Express 5 (`package.json:19`); тестовий рушій — вбудований `node:test`
 - Збірка: відсутня; CSS і JS роздає `express.static`
-- Тести: `npm run verify` → `node --test --test-reporter=spec "test/*.test.js"` (`package.json:16`)
+- Тести: `npm run verify` → `node --test --test-concurrency=1 --test-reporter=spec "test/*.test.js"` (`package.json:16`)
 - Лінтер: відсутній (`gate_lint: false`)
 
 ## C4 — система як є
@@ -55,7 +55,7 @@ C4Container
 | HTML-шар | `views/layout.js` | ports/UI | `server.js:6` | `layout()`, `esc()`, `empty()`, `icon()` — весь HTML |
 | Статика | `public/` | infra | `server.js:11` | `style.css`, `theme.js`; роздає `express.static` |
 | Фікстури | `fixtures/claude-home/` | test | `test/helpers.js:9` | 3 проєкти, 6 сесій (synthetic); `CLAUDE_HOME` у тестах і `demo` |
-| Тести | `test/skeleton.test.js` | test | `npm run verify` | ворота CI: health, HTML-оболонка, тема (єдиний `*.test.js` у репо) |
+| Тести | `test/*.test.js` | test | `npm run verify` | ворота CI: dashboard, session index, performance та захищена skeleton-оболонка |
 | Test helpers | `test/helpers.js` | test | кожен тест | `startServer()` на вільному порту; `CLAUDE_HOME=fixtures` |
 | Oracle | `test/oracle.js` | test | окремі тести | підрахунки з диска чистим Node (без shell) |
 | Scripts | `scripts/*.mjs` | infra | npm scripts | `pin-fixture-mtimes.mjs` (preverify/predemo); `demo.mjs` — ESM-модуль з named exports `startDemo()`, `demoEnvironment()`, `repoRoot`, `fixtureHome`; може бути заімпортований |
